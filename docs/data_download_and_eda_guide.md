@@ -36,7 +36,7 @@ Files are saved automatically:
 
 After completing Notebook 01, open **`notebooks/02_eda_stationarity_z1_z3.ipynb`** and run all cells in order.
 
-It provides descriptive statistics, time-series plots, correlations, ACF plots, and **ADF/KPSS stationarity tests**. Formal stationarity tests use **2010–2020 training data**, keeping 2021–2026 separate for later forecast evaluation.
+It provides descriptive statistics, time-series plots, correlations, ACF plots, and **ADF/KPSS stationarity tests**. Formal stationarity tests use **1990–2020 training data**, keeping 2021–2026 separate for later forecast evaluation.
 
 Results are saved to:
 
