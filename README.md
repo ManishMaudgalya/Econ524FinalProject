@@ -8,7 +8,7 @@ Our main approach is a **two-state Time-Varying Transition Probability (TVTP) Ma
 
 ## Data and Variables
 
-We use monthly US data from **January 2010 through October 2026**, subject to each series' availability. Data come primarily from [FRED](https://fred.stlouisfed.org/).
+We use monthly US data from **January 1990 through October 2026**, subject to each series' availability. Data come primarily from [FRED](https://fred.stlouisfed.org/).
 
 **Dependent variable (market stress):** We plan to use the Chicago Fed National Financial Conditions Index (`NFCI`) as a practical baseline. The original proposal also considers the ICE BofA US High Yield Option-Adjusted Spread (`BAMLH0A0HYM2`) and the St. Louis Fed Financial Stress Index (`STLFSI4`), depending on historical data availability.
 
@@ -37,7 +37,7 @@ The explanatory variables will be standardized and lagged before entering the tr
 
 ## Sample Split and Team Responsibilities
 
-- **Training:** January 2010 - December 2020
+- **Training:** January 1990 - December 2020
 - **Out-of-sample evaluation:** January 2021 - October 2026
 - **Team member 1:** Z1 (yield curve), Z2 (credit spread), Z3 (unemployment change)
 - **Team member 2:** Z4 (industrial production), Z5 (core inflation), Z6 (monetary policy)

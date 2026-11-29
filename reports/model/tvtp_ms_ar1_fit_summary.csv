@@ -1,0 +1,9 @@
+,value
+training_start,1990-01-01
+training_end,2020-12-01
+training_likelihood_months,372
+full_sample_end,2026-10-01
+training_log_likelihood,478.4782538348564
+optimizer_success,True
+optimizer_message,CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+iterations,136
