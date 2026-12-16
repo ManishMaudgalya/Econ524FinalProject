@@ -1,5 +1,8 @@
 # Macro-Financial Drivers of Market Stress Regimes
 
+Start with the [asset allocation handoff](docs/Asset_Allocation_Handoff.md) for the
+forecast comparison, ready-to-use regime probabilities, and reproduction commands.
+
 ## Project Overview
 
 This project studies how US financial markets switch between **calm** and **stressed** regimes. We investigate whether macroeconomic and financial indicators can help predict when market stress begins, how long it persists, and whether these forecasts can improve investment decisions.
@@ -8,9 +11,12 @@ Our main approach is a **two-state Time-Varying Transition Probability (TVTP) Ma
 
 ## Data and Variables
 
+The forecast implementation uses six factors as predictors of regime entry and
+persistence. Data transformations follow notebook 03.
+
 We use monthly US data from **January 1990 through October 2026**, subject to each series' availability. Data come primarily from [FRED](https://fred.stlouisfed.org/).
 
-**Dependent variable (market stress):** We plan to use the Chicago Fed National Financial Conditions Index (`NFCI`) as a practical baseline. The original proposal also considers the ICE BofA US High Yield Option-Adjusted Spread (`BAMLH0A0HYM2`) and the St. Louis Fed Financial Stress Index (`STLFSI4`), depending on historical data availability.
+**Observed outcome:** Monthly average of the Chicago Fed National Financial Conditions Index (`NFCI`). The regime is a hidden state inferred from NFCI's level, persistence, and volatility.
 
 **Explanatory variables:**
 
@@ -19,21 +25,19 @@ We use monthly US data from **January 1990 through October 2026**, subject to ea
 | Z1: Yield curve | `T10Y2Y` | Monthly average of the 10-year minus 2-year Treasury spread |
 | Z2: Credit spread | `BAA10YM`, `AAA10YM` | Baa spread minus Aaa spread |
 | Z3: Labor market | `UNRATE` | Monthly change in unemployment rate |
-| Z4: Economic activity | `INDPRO` | Year-over-year industrial production growth |
+| Z4: Economic activity | `INDPRO` | Month-over-month industrial production growth |
 | Z5: Inflation | `CPILFESL` | Year-over-year core CPI inflation |
-| Z6: Monetary policy | `DGS2` | Monthly change in the average 2-year Treasury yield |
+| Z6: Monetary policy | `DFF` | Month-end effective federal funds rate |
 
-The explanatory variables will be standardized and lagged before entering the transition equations. Publication delays and historical data revisions will be considered when evaluating real-time forecasts.
+The six explanatory variables are standardized using the training period and lagged before entering transition equations. Forecast inputs use a release-timing lag. Historical revisions mean this is not a vintage-by-vintage real-time backtest.
 
-## Planned Implementation
+## Current implementation
 
-1. **Data preparation:** Download FRED series, align monthly dates, construct variables, and check missing observations.
-2. **Exploratory analysis:** Plot the series, calculate descriptive statistics, examine correlations and autocorrelations, and run ADF and KPSS stationarity tests.
-3. **Baseline model:** Estimate a two-state Markov-Switching model with constant transition probabilities.
-4. **TVTP model:** Allow macro-financial variables to affect the probabilities of entering and remaining in a stressed regime.
-5. **Regime estimation:** Use the Hamilton filter for real-time filtered probabilities and the Kim smoother for retrospective regime analysis.
-6. **Forecast evaluation:** Make 1-, 3-, and 6-month forecasts using an expanding window and compare performance with simpler benchmark models.
-7. **Economic interpretation and application:** Study which variables are associated with crisis onset versus persistence, test model improvements, and evaluate a regime-based portfolio allocation strategy.
+1. Prepare and explore monthly FRED inputs.
+2. Estimate a two-state TVTP Markov-switching AR(1). Six macro-financial factors enter the probabilities of entering or remaining in the high-volatility regime.
+3. Generate expanding-window 1-, 3-, and 6-month NFCI and regime-probability forecasts for 2021–2026.
+4. Compare the primary six-factor model with constant-transition and single-regime AR(1) benchmarks.
+5. Evaluate NFCI forecast errors and density scores. The regime is hidden, so NFCI scores assess model forecasts indirectly rather than directly measuring regime-classification accuracy.
 
 ## Sample Split and Team Responsibilities
 
@@ -42,4 +46,18 @@ The explanatory variables will be standardized and lagged before entering the tr
 - **Team member 1:** Z1 (yield curve), Z2 (credit spread), Z3 (unemployment change)
 - **Team member 2:** Z4 (industrial production), Z5 (core inflation), Z6 (monetary policy)
 
-Both sets of variables will be merged into one monthly dataset before model estimation. All results described above are **planned analyses**, not completed findings.
+## Forecast results
+
+The saved forecasts already cover every monthly target in 2021–2026 at 1, 3, and
+6 months ahead. Actual NFCI is available through October 2026 in the cached data.
+See the handoff for the trading signal, file definitions, and reproduction commands.
+
+- [Forecast versus actual chart](reports/forecasts/actual_vs_forecast.png), [monthly values](reports/forecasts/actual_vs_forecast.csv), and [scores by horizon](reports/forecasts/actual_vs_forecast_summary.csv)
+- [Allocation signal inputs](reports/forecasts/allocation_signals.csv)
+- [Forecast methods and results](docs/Forecast_Methods_and_Results.md)
+- [One-page math PDF](docs/model_math/financial_stress_model.pdf)
+
+The original notebooks document data preparation and TVTP estimation. The forecast
+program tunes variants within the six-factor model, then compares it with the
+constant-transition and AR(1) benchmarks. Investment evaluation and retrospective
+smoothing remain future work.

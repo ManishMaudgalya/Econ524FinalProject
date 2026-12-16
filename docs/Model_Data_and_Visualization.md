@@ -2,6 +2,12 @@
 
 This guide describes the output of `notebooks/03_tvtp_markov_switching_ar1.ipynb` and the visualization notebook `notebooks/04_understanding_model_results.ipynb`.
 
+For the separate model comparison, expanding estimation schedule, and forward forecasts,
+see the [forecast methods and results](Forecast_Methods_and_Results.md).
+
+The main forward forecasts use the six-factor TVTP specification. The
+constant-transition version and single-regime AR(1) are benchmarks.
+
 ## Run the visualization notebook
 
 1. Run the estimation notebook first. It writes four CSV files under `reports/model/`.
@@ -28,7 +34,9 @@ In the current fit, the estimated means are approximately -0.631 for state 0 and
 | `reports/model/tvtp_ms_ar1_fit_summary.csv` | Training dates, number of training likelihood months, optimizer status/message, iterations, and training log likelihood. | Record the estimation window and convergence metadata alongside any later model comparisons. |
 | `reports/model/tvtp_ms_ar1_evaluation_period.csv` | Evaluation-period subset of the filtered file, with NFCI and both state probabilities. Created by the visualization notebook. | Convenience extract for subsequent evaluation work; it contains no new estimates. |
 
-The CSVs contain point estimates and filtered probabilities only. They do not include standard errors, confidence intervals, smoothed probabilities, one-step-ahead probabilities, future NFCI forecasts, or benchmark-model comparisons.
+The CSVs written by notebook 03 contain point estimates and filtered probabilities
+only. Forward forecasts and benchmark comparisons are generated separately under
+`reports/forecasts/`.
 
 ## Visualizations
 
@@ -58,7 +66,11 @@ The left panel shows coefficients for entering state 1 from state 0. The right p
 
 Each point is an estimated regime-specific NFCI mean. The horizontal bar spans plus or minus one innovation standard deviation. It shows the model's residual scale and is not an estimate-uncertainty interval.
 
-## How to use these outputs in the next milestone
+## Forecast interpretation
+
+The checklist below records the original plan for the estimation notebook. The
+separate forecasting workflow now handles predictor release timing, 1-, 3-, and
+6-month forecasts, and benchmark evaluation as described in the forecast guide.
 
 1. **Separate filtering from forecasting.** For a true one-step-ahead stress probability, calculate `Pr(S_t = 1 | information through t−1)` before using NFCI at month t. The current `prob_stress` is updated with NFCI at t.
 2. **Define forecast timing.** Decide when each predictor would actually have been published, then lag it to match the information set available at the forecast date. The current notebook uses a one-calendar-month lag and revised historical FRED data; it is not a real-time vintage backtest.
