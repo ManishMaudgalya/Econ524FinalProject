@@ -88,6 +88,25 @@ def save_candidate(forecasts, candidate):
     forecasts.loc[forecasts["model"] == candidate].to_csv(path, index=False, date_format="%Y-%m-%d")
 
 
+def save_allocation_calibration(forecasts, candidate):
+    names = {
+        "selected": "six_factor_regime_probability",
+        "constant_transition": "constant_transition_regime_probability",
+    }
+    if candidate is not None:
+        names[candidate] = "five_factor_candidate_regime_probability"
+
+    # Use the most recent pre-holdout validation fold to calibrate the stock/cash rule.
+    recent = forecasts.loc[
+        (forecasts["fold"] == forecasts["fold"].max()) & (forecasts["horizon"] == 1)
+        & forecasts["model"].isin(names)
+    ]
+    probabilities = recent.pivot(index="target_month", columns="model", values="prob_stress_state")
+    probabilities.rename(columns=names)[list(names.values())].to_csv(
+        OUTPUT / "allocation_calibration.csv", date_format="%Y-%m-%d"
+    )
+
+
 def main():
     rankings = pd.read_csv(OUTPUT / "validation_rankings.csv")
     chosen = rankings.loc[rankings["includes_six_factors"]].iloc[0]["model"]
@@ -112,12 +131,14 @@ def main():
     validation_summary = summarize(validation)
     validation_summary.to_csv(OUTPUT / "indicator_ablation_validation.csv", index=False)
     print(validation_summary.loc[validation_summary["horizon"] == 1].to_string(index=False), flush=True)
+    candidate = best_omission(validation_summary)
+    save_allocation_calibration(historical, candidate)
 
     holdout, _ = backtest(specs, outcome, inputs, source_month)
     holdout_scores = score_by_fold(holdout.assign(fold=VINTAGES[0]), moves)
     holdout_summary = summarize(holdout_scores)
     holdout_summary.to_csv(OUTPUT / "indicator_ablation_holdout.csv", index=False)
-    save_candidate(holdout, best_omission(validation_summary))
+    save_candidate(holdout, candidate)
     print(holdout_summary.loc[holdout_summary["horizon"] == 1].to_string(index=False), flush=True)
 
 

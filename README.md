@@ -2,6 +2,8 @@
 
 Start with the [asset allocation handoff](docs/Asset_Allocation_Handoff.md) for the
 forecast comparison, ready-to-use regime probabilities, and reproduction commands.
+Run the [regime allocation notebook](notebooks/05_regime_allocation_backtest.ipynb)
+to test those probabilities against historical prices for the stocks and ETFs you select.
 
 ## Project Overview
 
@@ -59,5 +61,5 @@ See the handoff for the trading signal, file definitions, and reproduction comma
 
 The original notebooks document data preparation and TVTP estimation. The forecast
 program tunes variants within the six-factor model, then compares it with the
-constant-transition and AR(1) benchmarks. Investment evaluation and retrospective
-smoothing remain future work.
+constant-transition and AR(1) benchmarks. The [backtest guide](docs/Asset_Allocation_Backtest.md)
+describes the threshold rule, market data, and investment results produced by the simulator.

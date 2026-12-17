@@ -1,3 +1,6 @@
 /econ_venv/
 __pycache__/
 /reports/forecasts/forecast_chart.png
+/data/raw/market/
+/reports/allocation/
+local_reference/
