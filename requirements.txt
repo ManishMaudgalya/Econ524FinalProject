@@ -18,6 +18,7 @@ cycler==0.12.1
 debugpy==1.8.22
 defusedxml==0.7.1
 executing==2.3.0
+exchange-calendars==4.13.4
 fastjsonschema==2.22.3
 fonttools==4.69.1
 formulaic==1.2.2
@@ -109,3 +110,4 @@ webcolors==25.10.0
 webencodings==0.6.1
 websocket-client==1.9.2
 wrapt==2.6.0.dev1
+yfinance==1.8.0
