@@ -4,6 +4,10 @@ Start with the [asset allocation handoff](docs/Asset_Allocation_Handoff.md) for 
 forecast comparison, ready-to-use regime probabilities, and reproduction commands.
 Run the [regime allocation notebook](notebooks/05_regime_allocation_backtest.ipynb)
 to test those probabilities against historical prices for the stocks and ETFs you select.
+Use the [model selection notebook](notebooks/06_model_selection_backtest.ipynb)
+to pick individual strategies, compare them with benchmarks, and export the results.
+The [backtest guide](docs/Asset_Allocation_Backtest.md) shows how to search
+GARCH-X indicator subsets and run the same simulator with custom model weights.
 
 ## Project Overview
 
