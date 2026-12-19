@@ -17,6 +17,8 @@ from model_data import PREDICTOR_COLUMNS, load_model_features
 
 OUTPUT = ROOT / "reports" / "allocation" / "model_comparison"
 TICKERS = ("SPY", "QQQ", "AAPL")
+STARTING_CAPITAL = 100_000.0
+SESSIONS_PER_YEAR = 252
 PERCENTILE = 0.75
 VOLATILITY = "forecast_annualized_volatility"
 REGIME_BASELINES = {
@@ -96,12 +98,8 @@ def benchmark_orders(schedule, include_regime):
     return orders
 
 
-def summary_for(prices, strategies, sample):
-    result = run_backtest(prices, strategies)
-    return result.summary.reset_index().assign(sample=sample)
-
-
-def main():
+def comparison_backtests():
+    """Yield one sample and model family at a time with daily marks and forecast scores."""
     spy_prices, returns, daily_inputs, monthly_inputs, schedule = garch.prepare_data()
     history = schedule.loc[garch.SEARCH_CALIBRATION_START:garch.SEARCH_CALIBRATION_END]
     validation = schedule.loc[FIRST_CALIBRATION:LAST_CALIBRATION]
@@ -154,17 +152,29 @@ def main():
 
     validation_prices = {"SPY": spy_prices.loc[validation_sessions]}
     evaluation_prices = {ticker: load_adjusted_opens(ticker, evaluation_sessions) for ticker in TICKERS}
-    results = []
+    forecast_scores = pd.concat([garch_scores, logit_scores], ignore_index=True)
     for sample, prices, orders_by_family in [
         ("validation", validation_prices, [garch_validation, logit_validation, benchmark_orders(validation_dates, False)]),
         ("evaluation", evaluation_prices, [garch_evaluation, logit_evaluation, benchmark_orders(evaluation_dates, True)]),
     ]:
         print(f"Simulating {sample} portfolios.", flush=True)
         # Run one family at a time so the daily marks never accumulate across the experiment.
-        results.extend(summary_for(prices, orders, sample) for orders in orders_by_family)
+        for orders in orders_by_family:
+            selected = forecast_scores["sample"].eq(sample) & forecast_scores["strategy"].isin(orders)
+            result = run_backtest(
+                prices, orders, starting_capital=STARTING_CAPITAL, periods_per_year=SESSIONS_PER_YEAR,
+            )
+            yield sample, result, forecast_scores.loc[selected]
 
-    forecast_scores = pd.concat([garch_scores, logit_scores], ignore_index=True)
-    portfolio_results = pd.concat(results, ignore_index=True)
+
+def main():
+    portfolios, scores = [], []
+    for sample, result, forecast_scores in comparison_backtests():
+        portfolios.append(result.summary.reset_index().assign(sample=sample))
+        scores.append(forecast_scores)
+
+    forecast_scores = pd.concat(scores, ignore_index=True)
+    portfolio_results = pd.concat(portfolios, ignore_index=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     forecast_scores.to_csv(OUTPUT / "forecast_scores.csv", index=False)
     portfolio_results.to_csv(OUTPUT / "portfolio_results.csv", index=False)
