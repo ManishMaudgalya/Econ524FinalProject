@@ -127,11 +127,18 @@ def simulate(open_returns, targets, starting_capital, cost_bps):
     return marks, pd.DataFrame(trade_rows, columns=ledger_columns)
 
 
+def net_open_returns(values, starting_capital):
+    """Compute session returns from one or more paths with time along axis zero."""
+    daily_returns = values[1:] / values[:-1] - 1
+    # Include the opening entry fee in the first actual holding interval.
+    daily_returns[0] = values[1] / starting_capital - 1
+    return daily_returns
+
+
 def summarize(marks, ledger, starting_capital, periods_per_year):
     values = marks["portfolio_value"].to_numpy()
     years = (marks["date"].iloc[-1] - marks["date"].iloc[0]) / pd.Timedelta(days=365.25)
-    daily_returns = values[1:] / values[:-1] - 1
-    daily_returns[0] = values[1] / starting_capital - 1
+    daily_returns = net_open_returns(values, starting_capital)
     return {
         "final_value": values[-1],
         "total_return": values[-1] / starting_capital - 1,
