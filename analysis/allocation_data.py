@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 MARKET = ROOT / "data" / "raw" / "market"
 FIRST_CALIBRATION = "2017-07-01"
 LAST_CALIBRATION = "2020-06-01"

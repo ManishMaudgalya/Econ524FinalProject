@@ -142,12 +142,12 @@ causal effect.
 | [Actual vs. forecast summary](../reports/forecasts/actual_vs_forecast_summary.csv) | Error, interval coverage, and observed volatility comparison by horizon |
 | [TVTP validation ranking](../reports/forecasts/validation_rankings.csv) | Candidate ranking, including which models contain the six factors |
 | [Parameters by refit](../reports/forecasts/parameter_vintages.csv) | Regime and transition coefficients at each estimation date |
-| [Math PDF](model_math/financial_stress_model.pdf) | Compact equations for the model, transition probabilities, and forecasts |
+| [Final project report](../reports/final/Final_Project_Report.pdf) | Model equations and results from the forecast and portfolio experiments |
 
-Run `python compare_forecasts.py` after the main forecasts and the indicator comparison to rebuild the
+Run `python -m analysis.compare_forecasts` after the main forecasts and the indicator comparison to rebuild the
 paired comparison and summary. Error is forecast minus actual NFCI. The comparison
 leaves November and December 2026 actuals blank because the cached series ends in
-October 2026. To generate the optional chart, run `python run_forecasts.py --plot`.
+October 2026. To generate the optional chart, run `python -m analysis.run_forecasts --plot`.
 
 As a check against observable volatility, we define a large move as an absolute
 monthly NFCI change above the 90th percentile of the initial training sample,
@@ -162,7 +162,7 @@ state remains unobserved.
 
 ## Do any indicators hurt the forecast?
 
-Run `python compare_indicators.py` after generating the main forecasts. It
+Run `python -m analysis.compare_indicators` after generating the main forecasts. It
 calculates Pearson correlations on the lagged training inputs through June 2020
 and refits the model six times per training window, leaving out each factor in
 turn. Every omission fixes the factor's entry and persistence slopes to zero

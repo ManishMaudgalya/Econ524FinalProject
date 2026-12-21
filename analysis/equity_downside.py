@@ -5,11 +5,11 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.special import expit
 
-from allocation_data import (
+from .allocation_data import (
     FIRST_CALIBRATION, FIRST_TARGET, LAST_CALIBRATION, LAST_TARGET, ROOT,
     load_spy_opens, spy_market_sessions,
 )
-from model_data import load_model_features
+from .model_data import load_model_features
 
 
 OUTPUT = ROOT / "reports" / "allocation" / "equity_downside"

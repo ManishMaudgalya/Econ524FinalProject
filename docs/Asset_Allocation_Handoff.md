@@ -17,10 +17,8 @@ to test the monthly stock-or-cash rule on the assets you choose. The
 | [Threshold calibration forecasts](../reports/forecasts/allocation_calibration.csv) | One-month regime probabilities from the last pre-2021 validation fold. The simulator uses these to set the stock-or-cash thresholds. |
 | [Forecast versus actual](../reports/forecasts/actual_vs_forecast.csv) | Evaluation worksheet. Compare each model's forecast with realized NFCI in its target month. |
 | [Forecast versus actual chart](../reports/forecasts/actual_vs_forecast.png) | Compare observed NFCI with the six-factor model, the five-factor model without credit spread, and the constant-transition benchmark at all three horizons. |
-| [Five-factor chart](../reports/forecasts/five_factor_vs_actual.png) | View the five-factor forecast against actual NFCI without overlapping forecast lines. |
 | [Forecast scores](../reports/forecasts/actual_vs_forecast_summary.csv) | Compare errors, interval coverage, and the relationship between predicted regime probability and observed NFCI movements. |
 | [Methods and results](Forecast_Methods_and_Results.md) | Model assumptions, dates, benchmarks, and the evidence for dropping one factor. |
-| [Math summary](model_math/financial_stress_model.pdf) | One-page model reference. |
 
 The signal file has 216 rows across 1-, 3-, and 6-month horizons. Each horizon
 contains 72 targets from January 2021 through December 2026. The evaluation
@@ -66,11 +64,11 @@ run without a data download.
 
 ```text
 python -m pip install numpy pandas scipy matplotlib
-python run_forecasts.py
-python compare_indicators.py
-python compare_forecasts.py
+python -m analysis.run_forecasts
+python -m analysis.compare_indicators
+python -m analysis.compare_forecasts
 ```
 
-Add `--plot` to `python run_forecasts.py` to recreate the forecast comparison
-image locally. The original notebooks and figures remain in their original
-folders.
+Add `--plot` to `python -m analysis.run_forecasts` to generate the forecast chart.
+`python -m analysis.compare_forecasts` also saves `reports/forecasts/five_factor_vs_actual.png`,
+which shows the five-factor forecast on its own.

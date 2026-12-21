@@ -1,6 +1,11 @@
 /econ_venv/
 __pycache__/
+.DS_Store
 /reports/forecasts/forecast_chart.png
 /data/raw/market/
 /reports/allocation/
 local_reference/
+/reports/final/*.aux
+/reports/final/*.log
+/reports/final/*.out
+/reports/final/*.synctex.gz

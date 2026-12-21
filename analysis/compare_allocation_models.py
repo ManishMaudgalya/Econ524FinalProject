@@ -5,14 +5,14 @@ from itertools import combinations
 import numpy as np
 import pandas as pd
 
-import equity_downside as downside
-import garch_x as garch
-from allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
-from allocation_data import (
+from . import equity_downside as downside
+from . import garch_x as garch
+from .allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
+from .allocation_data import (
     FIRST_CALIBRATION, FIRST_TARGET, LAST_CALIBRATION, LAST_TARGET, ROOT,
     load_adjusted_opens, monthly_schedule,
 )
-from model_data import PREDICTOR_COLUMNS, load_model_features
+from .model_data import PREDICTOR_COLUMNS, load_model_features
 
 
 OUTPUT = ROOT / "reports" / "allocation" / "model_comparison"

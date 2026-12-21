@@ -5,9 +5,9 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from forecast_model import ModelSpec, fit_regime
-from model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
-from run_forecasts import (
+from .forecast_model import ModelSpec, fit_regime
+from .model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
+from .run_forecasts import (
     CANDIDATES, HORIZONS, LAST_TARGET, OUTPUT, VALIDATION_FOLDS, VINTAGES,
     backtest, filter_history, forecast_for_origin, prepare_vintage,
 )
