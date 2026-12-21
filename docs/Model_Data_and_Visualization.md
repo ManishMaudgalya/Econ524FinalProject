@@ -12,7 +12,7 @@ constant-transition version and single-regime AR(1) are benchmarks.
 
 1. Run the estimation notebook first. It writes four CSV files under `reports/model/`.
 2. Open `notebooks/04_understanding_model_results.ipynb` and run its cells from the project root or `notebooks/` folder.
-3. The notebook reads the generated CSVs, checks the probability data, creates four figures, and saves them under `reports/figures/model/`.
+3. The notebook reads the generated CSVs, checks the probability data, creates four figures, and saves them under `reports/model/figures/`.
 
 The notebook does not refit the model. If the estimation outputs are missing, rerun the estimation notebook first.
 
@@ -40,29 +40,29 @@ only. Forward forecasts and benchmark comparisons are generated separately under
 
 ## Visualizations
 
-The visualization notebook saves the following PNG files under `reports/figures/model/`:
+The visualization notebook saves the following PNG files under `reports/model/figures/`:
 
 ### Full sample: NFCI and filtered probability
 
-![Full-sample NFCI and filtered stress probability](../reports/figures/model/tvtp_ms_ar1_full_sample.png)
+![Full-sample NFCI and filtered stress probability](../reports/model/figures/tvtp_ms_ar1_full_sample.png)
 
 The upper panel is monthly NFCI. The lower panel is `prob_stress`; values near one indicate the filter assigns more probability to the higher-NFCI state, while values near zero favor the lower-NFCI state. The shaded region starts after December 2020, when the model transitions from training to the evaluation period. A probability of 0.5 is a visual reference only, not a prescribed classification threshold.
 
 ### Evaluation period
 
-![Evaluation-period NFCI and filtered stress probability](../reports/figures/model/tvtp_ms_ar1_evaluation_period.png)
+![Evaluation-period NFCI and filtered stress probability](../reports/model/figures/tvtp_ms_ar1_evaluation_period.png)
 
 This zoom shows January 2021 onward. Parameters remain fixed at their training estimates, but the filtered probability is updated as each month's NFCI is observed. The probability axis is zoomed to show smaller movements; the annotation states the full 0–1 scale. It should not be described as a pre-month forecast.
 
 ### Transition coefficients
 
-![Transition coefficient charts](../reports/figures/model/tvtp_ms_ar1_transition_coefficients.png)
+![Transition coefficient charts](../reports/model/figures/tvtp_ms_ar1_transition_coefficients.png)
 
 The left panel shows coefficients for entering state 1 from state 0. The right panel shows coefficients for remaining in state 1 after state 1. Since predictors are standardized, each slope represents a one-training-standard-deviation predictor increase. Positive and negative coefficients move the transition log-odds in opposite directions. These plots do not show marginal changes in probability; the probability effect also depends on the intercept, other predictors, and current predictor values.
 
 ### Observation regimes
 
-![Observation means and innovation scales](../reports/figures/model/tvtp_ms_ar1_observation_regimes.png)
+![Observation means and innovation scales](../reports/model/figures/tvtp_ms_ar1_observation_regimes.png)
 
 Each point is an estimated regime-specific NFCI mean. The horizontal bar spans plus or minus one innovation standard deviation. It shows the model's residual scale and is not an estimate-uncertainty interval.
 
@@ -78,4 +78,4 @@ separate forecasting workflow now handles predictor release timing, 1-, 3-, and
 4. **Assess estimation uncertainty and stability.** The current files do not report standard errors or uncertainty bands. Check sensitivity to initialization, sample dates, predictor selection, and the one-month carry-forward rule for isolated UNRATE/CPILFESL gaps before interpreting coefficient magnitudes as reliable effects.
 5. **Preserve probability outputs.** Keep continuous state probabilities for scoring and downstream analysis; introduce hard regime labels or decision thresholds only when the next analysis defines and justifies them.
 
-See `Implementation-Ready TVTP Markov-Switching AR(1) Model.docx` for the baseline equations and scope.
+See the [project model](Forecast_Methods_and_Results.md#project-model) for the baseline equations and scope.

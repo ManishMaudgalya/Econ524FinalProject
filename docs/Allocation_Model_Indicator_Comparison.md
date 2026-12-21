@@ -197,7 +197,7 @@ Rows are ordered by validation Brier score. Every row includes the two market pr
 Run from the project root with the cached market prices and forecast inputs described in the [backtest guide](Asset_Allocation_Backtest.md).
 
 ```sh
-python compare_allocation_models.py
+python -m analysis.compare_allocation_models
 ```
 
 The [portfolio results](../reports/allocation/model_comparison/portfolio_results.csv) include final value, return, CAGR, volatility, drawdown, average stock weight, turnover, and fees for each portfolio. The [forecast scores](../reports/allocation/model_comparison/forecast_scores.csv) include the cutoff, cash months, and complementary loss metrics. The [model selection notebook](../notebooks/06_model_selection_backtest.ipynb) can replay the saved standalone forecast models and the existing QLIKE- and return-selected GARCH-X fits.

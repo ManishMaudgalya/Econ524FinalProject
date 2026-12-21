@@ -9,12 +9,12 @@ import pandas as pd
 from scipy.optimize import minimize
 from scipy.signal import lfilter
 
-from allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
-from allocation_data import (
+from .allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
+from .allocation_data import (
     FIRST_CALIBRATION, FIRST_TARGET, LAST_CALIBRATION, LAST_TARGET, ROOT,
     load_spy_opens, spy_market_sessions,
 )
-from model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
+from .model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
 
 
 OUTPUT = ROOT / "reports" / "allocation"

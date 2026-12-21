@@ -1,5 +1,8 @@
 # Macro-Financial Drivers of Market Stress Regimes
 
+Read the [ECON 524 final project report](reports/final/Final_Project_Report.pdf)
+or see the [LaTeX build instructions](reports/final/README.md).
+
 Start with the [asset allocation handoff](docs/Asset_Allocation_Handoff.md) for the
 forecast comparison, ready-to-use regime probabilities, and reproduction commands.
 Run the [regime allocation notebook](notebooks/05_regime_allocation_backtest.ipynb)
@@ -8,6 +11,16 @@ Use the [model selection notebook](notebooks/06_model_selection_backtest.ipynb)
 to pick individual strategies, compare them with benchmarks, and export the results.
 The [backtest guide](docs/Asset_Allocation_Backtest.md) shows how to search
 GARCH-X indicator subsets and run the same simulator with custom model weights.
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [`analysis/`](analysis/) | Python models and commands. Run commands such as `python -m analysis.run_forecasts` from the project root. |
+| [`data/`](data/) | Raw inputs, intermediate series, and processed monthly data. |
+| [`docs/`](docs/) | Methods, results, and reproduction guides. |
+| [`notebooks/`](notebooks/) | Numbered workflow from data downloads through portfolio comparisons. |
+| [`reports/`](reports/) | EDA, model and forecast outputs, local allocation results, and the final report. |
 
 ## Project Overview
 
@@ -61,7 +74,6 @@ See the handoff for the trading signal, file definitions, and reproduction comma
 - [Forecast versus actual chart](reports/forecasts/actual_vs_forecast.png), [monthly values](reports/forecasts/actual_vs_forecast.csv), and [scores by horizon](reports/forecasts/actual_vs_forecast_summary.csv)
 - [Allocation signal inputs](reports/forecasts/allocation_signals.csv)
 - [Forecast methods and results](docs/Forecast_Methods_and_Results.md)
-- [One-page math PDF](docs/model_math/financial_stress_model.pdf)
 
 The original notebooks document data preparation and TVTP estimation. The forecast
 program tunes variants within the six-factor model, then compares it with the

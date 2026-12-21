@@ -18,9 +18,9 @@ performance table, equity curves, drawdowns, and recent trades. The notebook
 exports the full ledger and daily portfolio values to
 `reports/allocation/model_selector/` by default.
 
-The notebook reads saved forecasts. Run `python equity_downside.py` for the
-equity downside model, `python garch_x.py` for plain GARCH and the original
-GARCH-X, and `python garch_x.py --search` for the default QLIKE-selected
+The notebook reads saved forecasts. Run `python -m analysis.equity_downside` for the
+equity downside model, `python -m analysis.garch_x` for plain GARCH and the original
+GARCH-X, and `python -m analysis.garch_x --search` for the default QLIKE-selected
 GARCH-X. The GARCH-X return selection uses the command and report directory
 shown in [Choose GARCH-X indicators](#choose-garch-x-indicators).
 For direct target weights, select `custom_targets` and set
@@ -62,10 +62,10 @@ publication lags for every subset so the comparison holds the information
 schedule fixed.
 
 ```sh
-python garch_x.py --indicators z2 z4
-python garch_x.py --search
-python garch_x.py --search --indicators z1 z2 z3 z4 --max-subset-size 2
-python garch_x.py --search --rank-by return --output-dir reports/allocation/garch_search_return
+python -m analysis.garch_x --indicators z2 z4
+python -m analysis.garch_x --search
+python -m analysis.garch_x --search --indicators z1 z2 z3 z4 --max-subset-size 2
+python -m analysis.garch_x --search --rank-by return --output-dir reports/allocation/garch_search_return
 ```
 
 The manual run writes to `reports/allocation/garch_custom/`. A search writes
@@ -93,7 +93,7 @@ window, so the experiments remain exploratory.
 
 ## Plug in another model
 
-The engine in [allocation_backtest.py](../allocation_backtest.py) takes price
+The engine in [allocation_backtest.py](../analysis/allocation_backtest.py) takes price
 series and dated target weights. A target can be a full allocation, a
 partial allocation, or zero. A strategy can supply a common schedule for
 all tickers or its own schedule for each ticker. Each ticker is simulated
@@ -116,8 +116,8 @@ or pass weights computed by the model directly. For example, a high volatility
 score can move a portfolio from 80% to 25% stock.
 
 ```python
-from allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
-from allocation_data import load_adjusted_opens, monthly_schedule
+from analysis.allocation_backtest import calibrate_threshold, run_backtest, threshold_targets
+from analysis.allocation_data import load_adjusted_opens, monthly_schedule
 
 schedule, sessions = monthly_schedule("2021-01", "2026-11")
 # Supply pandas Series of your model scores indexed by target month start.
@@ -159,7 +159,7 @@ it forms each signal.
    and intraday execution differences are outside the simulation. [Boyd et al. on portfolio trading costs](https://web.stanford.edu/~boyd/papers/cvx_portfolio.html)
 
 To regenerate the probabilities, follow the three forecast commands in the
-[handoff](Asset_Allocation_Handoff.md). `compare_indicators.py` exports the model
+[handoff](Asset_Allocation_Handoff.md). `analysis/compare_indicators.py` exports the model
 probabilities for threshold calibration from its latest validation fold.
 
 ## Read the outputs

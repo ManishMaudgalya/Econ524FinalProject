@@ -8,8 +8,8 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from forecast_model import ModelSpec, benchmark_forecasts, fit_benchmarks, fit_regime, regime_forecast
-from model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
+from .forecast_model import ModelSpec, benchmark_forecasts, fit_benchmarks, fit_regime, regime_forecast
+from .model_data import PREDICTOR_COLUMNS, load_model_features, transition_inputs
 
 
 matplotlib.use("Agg")
@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "reports" / "forecasts"
 HORIZONS = (1, 3, 6)
 CONDITIONING_MONTH = "1989-12-01"

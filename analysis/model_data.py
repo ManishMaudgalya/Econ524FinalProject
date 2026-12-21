@@ -45,7 +45,7 @@ def load_model_features(root=None, end=SAMPLE_END):
     The transformations match notebook 03. October and November 1989 provide
     the predictor history needed at the start of the filter and training sample.
     """
-    project_root = Path(root) if root is not None else Path(__file__).resolve().parent
+    project_root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
     raw_dir = project_root / "data" / "raw" / "fred"
     months = pd.date_range("1988-01-01", end, freq="MS", name="date")
     monthly = pd.DataFrame(index=months)

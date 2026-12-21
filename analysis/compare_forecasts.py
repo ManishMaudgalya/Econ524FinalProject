@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 
-from model_data import load_model_features
-from run_forecasts import OUTPUT, evaluate
+from .model_data import load_model_features
+from .run_forecasts import OUTPUT, evaluate
 from matplotlib import pyplot as plt
 
 

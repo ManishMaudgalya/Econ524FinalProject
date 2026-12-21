@@ -40,8 +40,9 @@ It provides descriptive statistics, time-series plots, correlations, ACF plots, 
 
 Results are saved to:
 
-- `reports/eda_descriptive_train.csv`
-- `reports/stationarity_results_train.csv`
+- `reports/eda/eda_descriptive_train.csv`
+- `reports/eda/stationarity_results_train.csv`
+- `reports/eda/figures/` for the plots
 
 ## 4. Sharing with the team
 
