@@ -1,0 +1,519 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+            urlcolor=blue!45!black,
+            pdftitle={Can Macro-Financial Indicators Improve Equity Risk Timing?},
+            pdfauthor={Manish Suresh Maudgalya; Shubham Khupase}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\NFCI}{\textsc{NFCI}}
+\newcommand{\TVTP}{\textsc{TVTP}}
+\newcommand{\GARCHX}{\textsc{GARCH-X}}
+\newcommand{\heading}[1]{\section*{#1}}
+\newcommand{\fig}[4]{%
+  \begin{figure}[!htbp]\centering
+  \includegraphics[width=.96\textwidth,height=#1,keepaspectratio]{figures/#2}
+  \caption{#4}\label{#3}\end{figure}}
+
+\title{Can Macro-Financial Indicators Improve Equity Risk Timing?\\[3pt]
+\large Financial-conditions regimes, equity volatility, and downside risk}
+\author{Manish Suresh Maudgalya \and Shubham Khupase}
+\date{ECON 524 Financial Econometrics \\ Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project asks whether six U.S. macro-financial indicators improve forecasts
+of financial conditions and whether risk forecasts improve stock--cash
+allocation. A two-state Markov-switching autoregression for the Chicago Fed
+National Financial Conditions Index (\NFCI) estimates sharply different
+innovation variances across states. Predictor-dependent transition probabilities
+do not improve \NFCI\ forecast scores over constant transitions in the
+January 2021--October 2026 evaluation. A GARCH-X specification selected by
+pre-2021 variance forecast loss improves validation QLIKE over plain GARCH
+(0.4679 versus 0.4810), but plain GARCH has lower later QLIKE and higher Sharpe
+than this selected subset on SPY, QQQ, and AAPL. A downside logit supplies a
+separate probability forecast for monthly SPY losses of at least five percent.
+The strongest later portfolio rankings come from searching many predictor
+subsets in the evaluation window and are therefore exploratory. The evidence
+does not establish statistically significant superiority or causal effects.
+\end{abstract}
+
+\heading{Motivation and research questions}
+Financial conditions can tighten as credit spreads widen, policy rates change,
+or market volatility rises. Those movements may precede changes in equity risk,
+but an index of financial conditions and an equity return are distinct targets.
+The project therefore studies two linked, but separate, questions:
+\begin{enumerate}
+  \item Do macro-financial predictors improve one-, three-, and six-month
+  predictive distributions for the \NFCI\ relative to constant-transition,
+  autoregressive, and persistence benchmarks?
+  \item Do forecasts of equity variance or downside-event probability lead to
+  better stock--cash outcomes after a stated trading-cost assumption?
+\end{enumerate}
+
+The regime model follows the hidden-state framework of Hamilton \cite{hamilton}
+and predictor-dependent transition probabilities of Filardo \cite{filardo}.
+The project's moving-threshold intuition is related to threshold-based regime
+models, while the fitted specification models transition probabilities directly
+\cite{chang}. GARCH and GARCH-X models provide conditional-variance forecasts
+\cite{bollerslev,han}; a penalized logit provides a directional downside
+comparison. Regime and volatility-managed portfolio research motivates the
+allocation question \cite{ang,moreira}. These forecasts have different
+economic meanings. An \NFCI\
+volatility state describes unusually large index innovations, a variance
+forecast concerns the size of equity moves in either direction, and the logit
+estimates the probability of a specified negative return. Forecast accuracy
+and portfolio performance are reported separately.
+
+\heading{Data, transformations, and information timing}
+The weekly \NFCI\ is averaged within calendar month. It is a broad common
+measure of U.S. financial conditions; positive readings indicate tighter-than-
+average conditions and negative readings looser-than-average conditions
+\cite{nfci}. SPY, QQQ, and AAPL prices are daily adjusted opens from Yahoo
+Finance \cite{prices}. SPY estimation history begins in January 1993. The pre-2021 SPY series
+uses open multiplied by adjusted-close/close and is rescaled at the first 2021
+open to join the evaluation sample \cite{history}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Monthly predictor definitions}
+\label{tab:data}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Code & FRED series & Input used in the models \\
+\midrule
+Z1 & T10Y2Y & Monthly mean 10-year minus 2-year Treasury yield spread \\
+Z2 & BAA10YM, AAA10YM & Monthly mean Baa-minus-Aaa spread relative to 10-year Treasuries \\
+Z3 & UNRATE & First difference, in percentage points \\
+Z4 & INDPRO & $100$ times month-over-month percentage change \\
+Z5 & CPILFESL & $100$ times year-over-year percentage change in core CPI \\
+Z6 & DFF & Month-end effective federal funds rate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:data} summarizes the predictor series and transformations.
+The predictor panel is downloaded from FRED \cite{fred}. Z2 is a broad
+rating-spread proxy that differs from the firm-level excess bond premium in
+Gilchrist and Zakraj\v{s}ek \cite{gilchrist}. Daily series are averaged within
+month except DFF, for which the last observation is used; missing unemployment
+and core-CPI values in October 2025 are carried forward one month. The common
+predictor vector usually enters with a two-month observation-month lag. This
+approximates release timing and delays the incomplete September--October 2025
+vectors until January 2026. The macro series and the \NFCI\ are revised historical values.
+The two-month lag approximates publication timing, while the data do not
+recreate historical vintages \cite{alfred,releases}.
+
+The \NFCI\ estimation sample starts in January 1990; SPY risk-model estimation
+starts in January 1993. Standardization uses the applicable training window.
+The scored \NFCI\ sample contains 70 target months through October 2026. The
+portfolio sample contains 71 holding months, January 2021--November 2026, and
+ends at the December 1, 2026 open. Because the predictors describe financial
+conditions and the \NFCI\ is itself a financial-conditions factor, their
+coefficients describe predictive association rather than independent causal
+effects.
+
+\heading{Markov-switching model and estimated regimes}
+Let $y_t$ be monthly \NFCI\ and $S_t\in\{0,1\}$ a latent state. The observation
+equation has state-specific means and shock scales but a common autoregressive
+coefficient:
+\begin{equation}
+y_t=\mu_{S_t}+\phi(y_{t-1}-\mu_{S_{t-1}})+\sigma_{S_t}\epsilon_t,
+\qquad \epsilon_t\sim\mathcal{N}(0,1).
+\label{eq:ms}
+\end{equation}
+For previous state $i$, the probability of entering state 1 is
+\begin{equation}
+p_{i,t}=\Pr(S_t=1\mid S_{t-1}=i,z_t)
+=\Lambda(a_i+b_i'z_t),\qquad \Lambda(u)=(1+e^{-u})^{-1}.
+\label{eq:tvtp}
+\end{equation}
+Equations~\eqref{eq:ms} and~\eqref{eq:tvtp} define the observation and
+transition components of the fitted model.
+
+Separate coefficient vectors allow a predictor to have different estimated
+associations with entry and persistence. State 1 is labeled high volatility
+because its fitted innovation standard deviation is larger; observed crisis
+dates do not determine the state labels.
+
+The original January 1990--December 2020 fit estimated
+$\mu_0=-0.631$, $\mu_1=-0.548$, $\phi=0.946$, $\sigma_0=0.046$, and
+$\sigma_1=0.301$; the shock-standard-deviation ratio is about 6.6. The
+December 2025 forward fit estimated $\mu_0=-0.611$, $\mu_1=-0.361$,
+$\phi=0.952$, $\sigma_0=0.049$, and $\sigma_1=0.302$. Both estimated means are below
+zero, so the high-volatility state should be interpreted separately from a
+tight-conditions event.
+The original state-1 mean differs from state 0 by only 0.083 \NFCI\ points.
+
+The likelihood filter integrates over all previous/current state pairs. The
+original fit converged with log likelihood 478.48. The forward forecast
+specification standardizes predictors in each training window and penalizes
+transition slopes by $\lambda\sum_i\lVert b_i\rVert^2/2$. It compares equal
+means, a free ordered mean gap, and a minimum gap of 0.25, with $\lambda\in
+\{0,1,10\}$. Chronological validation fits through December 2006, 2012, and
+2016 forecast July 2007--December 2012, July 2013--December 2016, and
+July 2017--June 2020. Selection minimizes pooled mean negative log predictive density
+within the \TVTP\ candidates; constant transitions remain a benchmark.
+
+Figure~\ref{fig:history} plots the original fixed-parameter state filter.
+Its probabilities condition on each month's realized \NFCI, so they describe
+contemporaneous filtering rather than signals available in advance.
+\fig{1.78in}{01_nfci_history.pdf}{fig:history}{Monthly \NFCI\ and the original
+fixed-parameter filter.}
+
+The chosen minimum-gap model reaches the 0.25 boundary across forward
+vintages. The binding gap is an imposed restriction rather than a freely
+estimated separation between state means. The 2025 forward fit also
+uses a ridge penalty of 10; its slopes are regularized predictive associations,
+with no causal interpretation under this design. The original and forward
+fits differ in sample, timing convention, and restrictions; their parameter
+changes cannot isolate structural instability. Table~\ref{tab:transcoefs} reports the full
+entry and persistence coefficient vectors and their variation across selected
+expanding-window refits.
+
+\newpage
+\heading{Forecast evaluation for financial conditions}
+At an issue date, filtered probabilities are advanced through the unobserved
+bridge month and the forecast horizon. For target month $o+h$, the state
+probability is the state-1 element of $f_oP_oP^h$, where $f_o$ is filtered
+through the last observed \NFCI\ month, $P_o$ is the bridge transition, and
+$P$ uses the latest eligible predictor vector. The predictive density averages
+the conditional Gaussian distributions over possible state paths. The 90\%
+interval is taken from this mixture distribution. The five-factor \TVTP\ omits the
+credit spread (Z2), the persistence benchmark forecasts the last observed \NFCI, and a
+large move is a one-month \NFCI\ change beyond the pre-2021 cutoff of 0.1394 points.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Out-of-sample \NFCI\ forecast accuracy, January 2021--October 2026}
+\label{tab:nfci-forecast}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{RMSE} & \multicolumn{3}{c}{Mean NLPD}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & 1 mo. & 3 mo. & 6 mo. & 1 mo. & 3 mo. & 6 mo.\\
+\midrule
+Six-factor \TVTP & .0662 & .0978 & .1371 & $-1.247$ & $-0.854$ & $-0.540$\\
+Five-factor \TVTP & .0662 & .0978 & .1369 & $-1.247$ & $-0.854$ & $-0.540$\\
+Constant transitions & .0659 & .0973 & .1355 & $-1.248$ & $-0.861$ & $-0.555$\\
+Single-regime AR(1) & .0646 & .0950 & .1347 & $-0.805$ & $-0.474$ & $-0.213$\\
+Persistence & .0659 & .0985 & .1443 & $-0.784$ & $-0.427$ & $-0.127$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:nfci-forecast} shows 70 targets at each horizon. Lower RMSE and NLPD are preferred. A negative
+NLPD is possible because a continuous density can exceed one in the units of
+the outcome; comparisons are within the same target and scale. Constant
+transitions slightly outperform six-factor \TVTP\ on both loss measures across
+all three horizons. The AR(1) has the lowest RMSE, while the switching models have lower
+NLPD than AR(1). The six-factor 90\% interval covers 91.4\% of one-month
+actuals, with mean width 0.249 \NFCI\ points.
+
+The five-factor model raised validation AUC for ranking large one-month
+\NFCI\ moves from 0.664 to 0.708. However, none of the 70 evaluation months
+crossed the cutoff.
+Consequently, the later window cannot establish how well either model detects
+such events. Because the state is latent, the density scores evaluate observed
+\NFCI\ outcomes rather than classification accuracy against state labels.
+
+Figure~\ref{fig:nfci-forecast} shows one-month forecast paths and state
+probabilities. Actual \NFCI\ ends in October 2026; the final probability
+forecast is for November.
+\fig{2.22in}{02_nfci_forecasts.pdf}{fig:nfci-forecast}{One-month \NFCI\
+forecasts and forecast high-volatility probabilities.}
+
+\newpage
+\heading{Conditional equity variance forecasts}
+Let $O_d$ be the adjusted SPY open. Daily log returns in percent are centered
+at the training-sample mean to obtain $u_d$. Plain GARCH uses a constant
+variance intercept. The \GARCHX\ specification allows lagged macro predictors
+to shift that intercept:
+\begin{equation}
+h_{d+1}=\exp(\omega+\gamma'x_d)+\alpha u_d^2+\beta h_d,
+\qquad \alpha,\beta\geq0,\quad \alpha+\beta<1.
+\label{eq:garch}
+\end{equation}
+Equation~\eqref{eq:garch} gives the conditional-variance recursion.
+This exponential link ensures a positive intercept. Predictors are standardized
+using the training data and clipped at three standard deviations. The fit
+minimizes Gaussian quasi-likelihood,
+\[
+\frac12\sum_d\left(\log h_d+\frac{u_d^2}{h_d}\right).
+\]
+Forecast recursion first incorporates the bridge return into the execution
+open, which precedes the new position. For a month with $N_m$ held return
+intervals, annualized predicted volatility is
+\[
+s_m=\frac{1}{100}\sqrt{\frac{252}{N_m}\sum_{j=1}^{N_m}\widehat h_{m,j}}.
+\]
+Forecast loss uses QLIKE on realized squared innovations and predicted
+integrated variance: $v/\widehat v-\log(v/\widehat v)-1$ \cite{patton}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{SPY conditional-variance forecast loss}
+\label{tab:garch-loss}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Specification & Validation QLIKE & Later QLIKE\\
+\midrule
+Plain GARCH & 0.4810 & 0.2558\\
+Original \GARCHX\ Z1+Z2+Z3 & 0.4747 & 0.2690\\
+\GARCHX\ Z1+Z2+Z4 & 0.4679 & 0.2620\\
+\GARCHX\ Z1+Z2+Z3+Z4+Z6 & 0.4898 & 0.2735\\
+\GARCHX\ Z2+Z4+Z5 & 0.4728 & 0.2873\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:garch-loss} compares five representative variance forecasts.
+The validation period is July 2017--June 2020. The subset Z1+Z2+Z4 was
+selected by pre-2021 QLIKE and has lower validation loss than plain GARCH.
+Its December 2025 estimates are $(\alpha,\beta)=(0.131,0.852)$ and slopes
+approximately $(-0.113,0.254,0.222)$ for yield curve, credit spread, and
+industrial production. A one-standard-deviation increase in credit spread
+multiplies the variance intercept by about 1.29 within the clipping bounds.
+These are vintage-specific associations. Plain GARCH performs better on later
+QLIKE, so the validation gain does not carry into this evaluation sample.
+
+\heading{Downside-event probabilities}
+Let $P_m$ denote the first adjusted SPY open in month $m$. The event is
+$Y_m=1$ when $P_{m+1}/P_m-1\leq-0.05$. Predictors include trailing 12-month
+SPY return and annualized volatility of the most recent 21 daily open-to-open
+returns. The original logit also includes lagged \NFCI; subset logits pair the
+two market variables with selected macro factors. A ridge penalty of 10 is
+applied to slopes, while the intercept is unpenalized:
+\[
+p_m=\Lambda(a+b'z_m),\qquad
+\ell(a,b)=\sum_m\{Y_m\log p_m+(1-Y_m)\log(1-p_m)\}
+-\frac{10}{2}\lVert b\rVert^2.
+\]
+The Brier score is the mean squared probability error \cite{brier}. A portfolio
+return also reflects gains and smaller losses outside this binary event.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Downside-logit probability scores}
+\label{tab:downside}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Specification & Validation Brier & Later Brier & Later cash months\\
+\midrule
+Market-only logit & 0.1268 & 0.0863 & 16\\
+Logit with \NFCI & 0.1262 & 0.0865 & 20\\
+Logit Z2+Z5 & 0.1259 & 0.0831 & 40\\
+Logit Z5 & 0.1266 & 0.0828 & 38\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:downside} reports 36 validation months and 71 later months.
+Seven
+later months meet the five-percent-loss definition. The historical loss-
+frequency benchmark has Brier scores 0.1214 in validation and 0.0896 later.
+All four logits score worse than this benchmark in validation and better later.
+The \NFCI\ logit held cash in three of the seven loss months and in 15
+positive-return months; the remaining two cash months had smaller non-positive
+returns.
+Z5 has the lowest later Brier score among the reported logits but is not the
+validation-best subset (Z2+Z5 is), so its ranking is exploratory, and its cash
+exposure also forgoes positive returns. With only seven
+events, calibration and precision--recall uncertainty should accompany the
+Brier comparison.
+
+Figure~\ref{fig:equity-signals} displays variance forecasts and subsequent
+downside events, including the original \NFCI\ logit signal.
+\fig{2.08in}{03_equity_signals.pdf}{fig:equity-signals}{SPY variance forecasts
+and subsequent downside events.}
+
+\heading{Portfolio experiment and execution}
+Each strategy is a separate \$100{,}000 portfolio in SPY, QQQ, or AAPL. At the
+first regular adjusted open of each target month, the existing position is
+marked through that open and the new target is applied. A forecast at or above
+its training-derived 75th-percentile cutoff implies zero equity; a lower score
+implies full equity. Thresholds are calibrated using pre-evaluation forecasts,
+with the same cutoff for all three assets within each model. Cash earns zero.
+
+The strategy pays five basis points per dollar of equity traded. Target stock
+weight is sized after fees, so purchases remain within portfolio value. Daily
+marks use adjusted-open returns; the final November 2026 holding period ends at
+the December 1 open. Passive comparisons are buy and hold and monthly
+rebalanced 60\% equity/40\% cash. This simulation assumes open-price fills,
+fractional weights, zero cash return, and a flat fee. Zero cash return understates rules that hold
+cash relative to the positive short rates of 2022--2026, and no positive-rate
+sensitivity is reported. It does not model taxes,
+market impact beyond the fee, or intraday execution differences. Results are
+therefore conditional on the stated simulation assumptions.
+
+The six-factor \TVTP\ rule averages 57.5\% SPY exposure and earns 33.2\% with
+a 24.2\% drawdown; the fixed 60/40 reference earns 59.1\% with a 16.3\%
+drawdown. This motivates forecasts trained directly on equity risk over the
+holding period.
+
+The common position rule helps isolate differences across forecast signals.
+Because it is discontinuous, a small forecast change around the cutoff can
+move the portfolio from full equity to cash. The 75th-percentile threshold is
+a research choice. Cash months appear in Table~\ref{tab:downside} for the
+downside-logit strategies; the main portfolio comparison in
+Table~\ref{tab:portfolio} reports net return, drawdown, and Sharpe.
+
+Performance is measured from 1,484 daily returns per portfolio. Total return
+is net of modeled fees. Maximum drawdown is computed from daily portfolio
+marks. The annualized Sharpe is
+\[
+\widehat{SR}=\sqrt{252}\,\frac{\bar e}{s_e},
+\]
+where $e$ is daily excess return and $s_e$ is its sample standard deviation.
+The primary benchmark rate is zero to match simulated cash. The conventional
+square-root-of-time annualization is reported without serial-correlation
+adjustment \cite{sharpe,lo}; the resulting Sharpe ratios are descriptive and
+do not test outperformance.
+
+\heading{Portfolio results}
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Net allocation results, January 2021--November 2026}
+\label{tab:portfolio}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Strategy & SPY & QQQ & AAPL\\
+\midrule
+Buy and hold & 111.5 / 26.3 / .841 & 116.9 / 36.7 / .694 & 170.8 / 33.3 / .734\\
+Fixed 60/40 & 59.1 / 16.3 / .839 & 63.6 / 23.3 / .688 & 89.2 / 20.9 / .721\\
+Constant transitions & 85.4 / 19.8 / .901 & 109.0 / 24.2 / .831 & 128.3 / 33.3 / .743\\
+Six-factor \TVTP & 33.2 / 24.2 / .425 & 23.3 / 34.1 / .286 & 123.2 / 30.7 / .708\\
+Five-factor \TVTP & 18.8 / 28.9 / .292 & 8.2 / 37.4 / .164 & 77.8 / 32.0 / .551\\
+Plain GARCH & 85.1 / 24.1 / .903 & 87.2 / 30.9 / .692 & 186.9 / 26.1 / .900\\
+\GARCHX\ Z1+Z2+Z4 & 82.0 / 24.1 / .883 & 85.1 / 30.9 / .682 & 178.1 / 26.1 / .879\\
+\GARCHX\ Z1+Z2+Z3+Z4+Z6 & 85.4 / 23.1 / .932 & 80.0 / 30.5 / .664 & 174.9 / 26.1 / .884\\
+\GARCHX\ Z2+Z4+Z5 & 104.9 / 10.8 / 1.170 & 96.6 / 18.9 / .806 & 194.1 / 18.1 / .979\\
+\GARCHX\ Z1+Z4+Z5 & 109.4 / 13.2 / 1.144 & 110.0 / 19.3 / .841 & 199.4 / 18.6 / .967\\
+Logit with \NFCI & 59.1 / 22.8 / .725 & 39.9 / 31.1 / .420 & 121.1 / 30.5 / .721\\
+Logit Z5 & 52.6 / 9.7 / .831 & 48.8 / 18.9 / .574 & 132.4 / 17.0 / .898\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Table~\ref{tab:portfolio} reports total net return in percent / maximum drawdown magnitude in
+percent / annualized Sharpe. The plain-GARCH evaluation Sharpe is 0.903 on
+SPY, 0.692 on QQQ, and 0.900 on AAPL. The validation-Sharpe-selected
+\GARCHX\ variant improves SPY Sharpe to 0.932 and lowers SPY drawdown by one
+percentage point relative to plain GARCH, but plain GARCH leads on QQQ and
+AAPL. The volatility-loss-selected Z1+Z2+Z4 variant has lower later return and
+Sharpe than plain GARCH on all three assets.
+
+Table~\ref{tab:garch-loss} includes both Z1+Z2+Z3 and Z1+Z2+Z4, whereas
+Table~\ref{tab:portfolio} omits Z1+Z2+Z3 because it produced identical
+allocation trades to Z1+Z2+Z4. Z1+Z4+Z5 appears in the portfolio
+table because it was a later-window Sharpe leader; it is not among the
+representative QLIKE rows.
+
+Buy and hold earns the highest total return on SPY and QQQ. On AAPL, the
+exploratory Z1+Z4+Z5 specification earns 199.4\% and has Sharpe 0.967; the
+Z2+Z4+Z5 variant has the higher reported Sharpe, 0.979. The TVTP allocation
+rules do not dominate the passive references on the reported trade-off. Lower
+drawdown for selected rules comes with lower exposure and, in several cases,
+lower total return.
+
+Figure~\ref{fig:spy-paths} compares SPY wealth and drawdown paths.
+\fig{2.12in}{04_spy_wealth_drawdown.pdf}{fig:spy-paths}{SPY wealth and
+drawdown paths for passive and selected timing rules. The two macro-subset
+leaders selected from the later sample are exploratory.}
+
+\heading{Selection and uncertainty}
+The experiment contains distinct selection stages. For the \NFCI\ model,
+validation selects the minimum mean-gap and ridge settings among \TVTP\
+specifications; constant transitions remain a benchmark even though their
+validation density is slightly better. For equity variance, Z1+Z2+Z4 is
+selected by pre-2021 QLIKE. Separately, four \GARCHX\ variants tie for the
+highest validation SPY Sharpe, and QLIKE breaks the tie in favor of
+Z1+Z2+Z3+Z4+Z6. These choices are determined before the later evaluation.
+
+The later-window leaders Z2+Z4+Z5 and Z1+Z4+Z5 were identified after searching
+63 nonempty subsets in each family using the same window where their strongest
+returns are measured. These are post-selection exploratory findings that need
+confirmation in a new sample. Their ranking is vulnerable to data snooping
+\cite{white}. A future
+test should lock the model, predictor set, threshold, cost assumptions, and
+asset universe before observing returns. A multiple-model bootstrap or a
+superior-predictive-ability procedure can quantify the selection risk
+\cite{hansen}.
+
+The forecast and portfolio comparisons are descriptive. This report does not
+estimate paired confidence intervals or formal tests for differences in
+QLIKE, Brier score, or Sharpe. The \NFCI\ forecast horizon errors overlap at
+three and six months, and strategy returns are serially dependent. Any formal
+comparison should use dependence-aware inference, account for nested forecast
+models where relevant, and report uncertainty around Sharpe differences.
+With 70 \NFCI\ targets and 71 portfolio months, small numerical differences
+should not be described as statistically established gains.
+
+Figure~\ref{fig:risk-return} shows the later-window risk--return points.
+\fig{2.02in}{05_risk_return.pdf}{fig:risk-return}{Later-window annualized mean
+net return and volatility. Outlined points mark each asset's highest observed
+Sharpe; these rankings are descriptive and do not adjust for subset search.}
+
+Full strategy-level equity weights and turnover are not reported, so lower
+drawdowns cannot be separated from lower equity exposure. No sensitivity analysis over the
+threshold, trading cost, cash rate, or sub-period is reported.
+
+\newpage
+\heading{Transition coefficients and conclusion}
+\begin{table}[!htbp]
+\centering\scriptsize
+\caption{Six-factor transition coefficients: December 2025 estimates and
+variation across selected vintages}
+\label{tab:transcoefs}
+\begin{tabular}{@{}lrlrl@{}}
+\toprule
+Predictor & Entry 2025 & Entry range & Persistence 2025 & Persistence range\\
+\midrule
+Intercept & $-4.141$ & [$-4.141,-3.950$] & $2.062$ & [$2.017,2.062$]\\
+Z1 yield curve & $0.010$ & [$-0.051,0.010$] & $-0.144$ & [$-0.149,-0.143$]\\
+Z2 credit spread & $-0.026$ & [$-0.038,-0.023$] & $0.103$ & [$0.103,0.107$]\\
+Z3 unemployment change & $0.055$ & [$0.040,0.058$] & $-0.211$ & [$-0.214,-0.203$]\\
+Z4 IP growth & $-0.061$ & [$-0.072,-0.061$] & $-0.021$ & [$-0.021,-0.011$]\\
+Z5 core inflation & $-0.102$ & [$-0.102,-0.016$] & $0.018$ & [$0.018,0.020$]\\
+Z6 federal funds & $0.125$ & [$0.096,0.136$] & $0.031$ & [$0.025,0.031$]\\
+\bottomrule
+\end{tabular}
+\end{table}
+Each slope is a change in log odds for a one-training-standard-deviation
+increase in the predictor, conditional on the other factors. The ranges span
+seven selected expanding-window fits from June 2020 through December 2025;
+these are refit-stability ranges and do not have a confidence-interval
+interpretation. Persistence signs are stable across vintages. Entry signs are
+stable except for Z1, whose range crosses zero. Standard errors were not
+computed for the regularized transition slopes. At the zero-standardized
+predictor vector in the December 2025 fit, estimated entry and persistence
+probabilities are 1.6\% and 88.7\%, respectively.
+
+The results favor simple benchmarks in this sample. Constant transitions score
+at least as well as six-factor \TVTP, and plain GARCH has lower later QLIKE and
+higher Sharpe than the volatility-loss-selected subset on all three assets.
+The validation-Sharpe-selected \GARCHX\ variant modestly improves SPY Sharpe,
+but not QQQ or AAPL. Only seven later months meet the downside-event rule.
+
+The latent state is unobserved, macro data are revised, the three assets share
+one SPY signal, and later subset leaders were selected in the same window used
+to measure their returns. The design identifies predictive relationships for
+this dataset and trading rule; causal effects and broader investment
+performance remain untested. A stronger next test would freeze the model
+and allocation rule, use point-in-time inputs, and report sampling uncertainty
+for coefficient, forecast-loss, and Sharpe comparisons.
+
+\clearpage
+\input{references.tex}
+\end{document}
